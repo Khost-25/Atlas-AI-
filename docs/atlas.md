@@ -55,6 +55,41 @@ print(response.choices[0].message.content)
 
 `build_messages` prépare les messages. Le module n'appelle pas l'API lui-même et ne gère pas de connexion réseau.
 
+## Script d'exemple
+
+[`examples/chat.py`](../examples/chat.py) envoie un message à l'API OpenAI avec le prompt Atlas IA. La clé est lue uniquement dans la variable d'environnement `OPENAI_API_KEY`.
+
+```bash
+pip install openai
+export OPENAI_API_KEY="sk-..."
+python examples/chat.py "Qui es-tu ?"
+python examples/chat.py   # mode interactif
+```
+
+Le modèle par défaut est `gpt-4o-mini`. On peut le changer avec la variable `ATLAS_MODEL`.
+
+## Application web de test
+
+Le dossier `web/` contient une petite application de chat déployée sur Freebuff Sites :
+
+- `web/worker.js` : serveur qui reçoit les messages sur `POST /api/chat` et appelle l'API OpenAI. La clé est lue dans le secret du site `OPENAI_API_KEY` et n'est jamais envoyée au navigateur.
+- `web/assets/index.html` : interface de chat, avec un logo animé à l'ouverture.
+- `web/manifest.json` : description du déploiement.
+
+Le Worker ne contient pas sa propre copie du prompt système. Il importe `web/atlas.system.txt`, que [`scripts/build_web.py`](../scripts/build_web.py) génère depuis `prompts/atlas.system.md` juste avant le déploiement :
+
+```bash
+python3 scripts/build_web.py
+```
+
+Le fichier généré est ignoré par Git. Le prompt système a donc une seule source : `prompts/atlas.system.md`.
+
+Le Worker limite aussi l'usage de la clé : au plus 20 requêtes `POST /api/chat` par minute et par adresse IP. Au-delà, il répond `429` avec le délai d'attente (`Retry-After`). Les compteurs sont stockés dans une base D1 (`RATE_DB`, table `rate_limits`, créée automatiquement) pour être partagés entre les instances du Worker. Les réponses de `/api/chat` indiquent le quota restant dans `X-RateLimit-Remaining`. La liaison `RATE_DB` doit être ajoutée à chaque environnement déployé (preview et production).
+
+Pour la clé : ajouter `OPENAI_API_KEY` dans Sites → Secrets. Ne jamais mettre la clé dans un fichier du dépôt.
+
+L'identifiant du site est dans [`site.json`](../site.json).
+
 ## Exemples d'usage
 
 ### Calcul

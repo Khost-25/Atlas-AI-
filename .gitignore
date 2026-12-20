@@ -12,3 +12,6 @@ dist/
 
 # Secrets locaux
 .env
+
+# Généré depuis prompts/atlas.system.md par scripts/build_web.py
+web/atlas.system.txt
