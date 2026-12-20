@@ -1,0 +1,8 @@
+{
+  "name": "Atlas IA",
+  "system_prompt": "prompts/atlas.system.md",
+  "language": "auto",
+  "opening_message": true,
+  "tone": "professionnel",
+  "verbosity": "adaptee"
+}
